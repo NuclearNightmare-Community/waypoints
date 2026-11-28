@@ -2,6 +2,16 @@
 
 All notable changes to Waypoints are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.3] - unreleased
+
+Game: Nuclear Nightmare V8.3 (build 26967657). UE4SS: v3.0.1-1181-g83330635. Needs Nucleus 0.9.0 or newer (`>=0.9.0`).
+
+For players: the two map buttons read MARK ALL and CLEAR ALL, and the setting is named "After a Revive, Your Map Waypoints", the same capitalization every mod now uses.
+
+### Changed
+
+- UI design system story 18 (one capitalization rule, `docs/ui-style.md` in the workspace): the buttons are `MARK ALL` and `CLEAR ALL` (were `Mark all`, `Clear all`); the `onRevive` setting's label is Title Case ("After a Revive, Your Map Waypoints"; the key and its values `restore` and `clear` are unchanged); the description names the buttons in caps. Log lines are unchanged.
+
 ## [0.3.2] - 2026-11-27
 
 Game: Nuclear Nightmare V8.3 (build 26967657). UE4SS: v3.0.1-1181-g83330635. Needs Nucleus 0.9.0 or newer (`>=0.9.0`).
