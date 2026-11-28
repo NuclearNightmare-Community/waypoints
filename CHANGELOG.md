@@ -2,6 +2,16 @@
 
 All notable changes to Waypoints are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.2] - 2026-11-27
+
+Game: Nuclear Nightmare V8.3 (build 26967657). UE4SS: v3.0.1-1181-g83330635. Needs Nucleus 0.9.0 or newer (`>=0.9.0`).
+
+For players: made for game V8.3; nothing else changes.
+
+### Changed
+
+- Made for V8.3 (build 26967657): re-verified after the game update in a VM run on Tower Island with Nucleus 0.45.1 (game update V8.3 story 3); the unit tests' pins move with it. No other change.
+
 ## [0.3.1] - 2026-11-20
 
 - Catalog listing: the display name "Map Waypoints+", a description and categories.
