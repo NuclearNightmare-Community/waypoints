@@ -2,7 +2,7 @@
 
 A Nuclear Nightmare mod (UE4SS Lua, on the Nucleus core) for your Journal map waypoints: **Mark all** and **Clear all** buttons on the map, and your waypoints back after a revive.
 
-**0.3.0** (unreleased): `onRevive` moves onto Nucleus's settings service (Nucleus 0.9.0 or newer; Mod Manager story 5 in the workspace). **0.2.0** (spec `_bmad-output/specs/spec-markers-v1/` in the workspace, stories 2, 3 and 5): the revive fix plus the two buttons, on Nucleus 0.6.0 or newer, game V8.2.1 (build 26512322). It is the first release. License: MIT (`LICENSE`); changes: `CHANGELOG.md`; `build.ps1` stages the release package for the workspace's `tools/release/release.ps1`.
+**0.3.2**, built for game V8.3 (build 26967657) and UE4SS `v3.0.1-1181-g83330635`, needs Nucleus `>=0.9.0`. **0.3.0**: `onRevive` moves onto Nucleus's settings service (Nucleus 0.9.0 or newer; Mod Manager story 5 in the workspace). **0.2.0** (spec `_bmad-output/specs/spec-markers-v1/` in the workspace, stories 2, 3 and 5): the revive fix plus the two buttons, on Nucleus 0.6.0 or newer, game V8.2.1 (build 26512322). It is the first release. License: MIT (`LICENSE`); changes: `CHANGELOG.md`; `build.ps1` stages the release package for the workspace's `tools/release/release.ps1`.
 
 ## What it does
 
