@@ -131,8 +131,8 @@ local function setupButtons(core, log)
     end
     local okS, err = pcall(function()
         p = panel.create{ id = "waypoints", place = PANEL_PLACE, layout = "horizontal", gap = PANEL_GAP }
-        button.create{ id = "markAll", label = "Mark all", place = { panel = p }, onClick = function() press(mapbuttons.markAll, "Mark all") end }
-        button.create{ id = "clearAll", label = "Clear all", place = { panel = p }, onClick = function() press(mapbuttons.clearAll, "Clear all") end }
+        button.create{ id = "markAll", label = "MARK ALL", place = { panel = p }, onClick = function() press(mapbuttons.markAll, "Mark all") end }
+        button.create{ id = "clearAll", label = "CLEAR ALL", place = { panel = p }, onClick = function() press(mapbuttons.clearAll, "Clear all") end }
         journal.watch(function(j, info)
             local okW, e = pcall(function()
                 local event = type(info) == "table" and info.event or nil

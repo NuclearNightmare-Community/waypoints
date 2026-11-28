@@ -368,8 +368,8 @@ do -- The panel and buttons, created before the Journal watcher; READY says butt
     local keys = 0 for _ in pairs(p.place) do keys = keys + 1 end
     eq(keys, 5, "panel: the place has exactly host, near, side, align and gap")
     local m, c = core.buttons.markAll.spec, core.buttons.clearAll.spec
-    eq(m.label, "Mark all", "button markAll labelled 'Mark all'")
-    eq(c.label, "Clear all", "button clearAll labelled 'Clear all'")
+    eq(m.label, "MARK ALL", "button markAll labelled 'MARK ALL'")
+    eq(c.label, "CLEAR ALL", "button clearAll labelled 'CLEAR ALL'")
     ok(m.place.panel == core.panels[1].handle and c.place.panel == core.panels[1].handle, "both buttons in the panel (place = { panel = handle })")
     ok(type(m.onClick) == "function" and type(c.onClick) == "function", "both buttons have an onClick")
     eq(#core.watchers, 1, "the HUD watcher still there (revive fix)")

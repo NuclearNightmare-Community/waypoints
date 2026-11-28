@@ -2,16 +2,16 @@
   "id": "nuclearnightmare-community.waypoints",
   "name": "Waypoints",
   "displayName": "Map Waypoints+",
-  "description": "Adds \"Mark all\" and \"Clear all\" buttons to the map to immediately mark and clear waypoints.",
+  "description": "Adds \"MARK ALL\" and \"CLEAR ALL\" buttons to the map to immediately mark and clear waypoints.",
   "categories": ["qol", "ui"],
-  "version": "0.3.2",
+  "version": "0.3.3",
   "scope": "client",
   "game": { "version": "V8.3", "build": "26967657" },
   "ue4ss": "v3.0.1-1181-g83330635",
   "dependsOn": [ { "id": "nuclearnightmare-community.nucleus", "version": ">=0.9.0" } ],
   "settings": {
     "onRevive": { "type": "enum", "values": [ "restore", "clear" ], "default": "restore",
-                  "label": "After a revive, your map waypoints", "changeable": "anytime" }
+                  "label": "After a Revive, Your Map Waypoints", "changeable": "anytime" }
   },
   "license": "MIT"
 }
