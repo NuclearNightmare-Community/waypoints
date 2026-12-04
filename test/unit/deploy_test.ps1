@@ -251,7 +251,7 @@ try {
     Ok ($d.Code -eq 0) 'deploy: core 0.9.1 -> installed' $d.Out
     Eq (Txt) ("Nucleus : 1`r`nWaypoints : 1`r`n" + $stockTxt) 'deploy: Waypoints below Nucleus, above Keybinds'
     $files = @(Get-ChildItem (Join-Path $mods 'Waypoints') -Recurse -File | ForEach-Object { $_.FullName.Substring((Join-Path $mods 'Waypoints').Length + 1) } | Sort-Object)
-    Eq ($files -join ',') 'mod.json,Scripts\game.lua,Scripts\main.lua,Scripts\mapbuttons.lua,Scripts\panelfit.lua,Scripts\revive.lua,Scripts\waypoints.lua' 'deploy: exactly the Waypoints files (no settings file, no dev.lua)'
+    Eq ($files -join ',') 'mod.json,Scripts\game.lua,Scripts\main.lua,Scripts\mapbuttons.lua,Scripts\need.lua,Scripts\panelfit.lua,Scripts\revive.lua,Scripts\waypoints.lua' 'deploy: exactly the Waypoints files (no settings file, no dev.lua)'
     Ok (-not (Test-Path (Join-Path $mods 'WaypointsDriver'))) 'deploy: no driver without -Test'
 
     # -OnRevive clear writes Nucleus's values file; a redeploy without it keeps the file byte for byte.
