@@ -44,6 +44,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'deploy-lib.ps1')
+Update-NeedLua -Repo $PSScriptRoot
 
 $CoreId   = 'nuclearnightmare-community.nucleus' # core's mod id (distribution story 13, mod-ids.md)
 $CoreName = 'Nucleus' # core's folder and mods.txt name: the one place this script spells it

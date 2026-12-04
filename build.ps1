@@ -14,6 +14,7 @@
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 . (Join-Path $here 'deploy-lib.ps1')
+Update-NeedLua -Repo $here
 
 $manifest = Get-Content (Join-Path $here 'mod.json') -Raw | ConvertFrom-Json
 $name = $manifest.name

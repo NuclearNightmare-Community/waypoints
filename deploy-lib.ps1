@@ -11,7 +11,36 @@
 
 # The Scripts/ files a deploy installs and a release ships under ue4ss/Mods/<name>/Scripts/ (deploy.ps1 and
 # build.ps1 both use this list). No settings file ships: Nucleus keeps the values in Mods/<name>/settings.json.
-$ModScripts = 'main.lua', 'revive.lua', 'waypoints.lua', 'mapbuttons.lua', 'game.lua', 'panelfit.lua'
+$ModScripts = 'main.lua', 'revive.lua', 'waypoints.lua', 'mapbuttons.lua', 'game.lua', 'panelfit.lua', 'need.lua'
+
+# Update-NeedLua -Repo <dir>: regenerates Scripts/need.lua from mod.json's dependsOn with the workspace's
+# tools/release/need.ps1 when that tool is found (the repo is mods/<name> of the workspace, also from a worktree under
+# .worktrees/). Not found (CI, release.ps1's clone at a tag): touches nothing, so a release build never writes into the
+# clone. Either way, throws when mod.json depends on core and Scripts/need.lua is missing.
+function Update-NeedLua {
+    param([Parameter(Mandatory)] [string] $Repo)
+    $coreId = 'nuclearnightmare-community.nucleus'
+    $tool = $null
+    $common = & git -C $Repo rev-parse --path-format=absolute --git-common-dir 2>$null
+    if ($LASTEXITCODE -eq 0 -and $common) {
+        $main = Split-Path -Parent ([string]$common).Trim()
+        $modsDir = Split-Path -Parent $main
+        if ($modsDir -and (Split-Path -Leaf $modsDir) -eq 'mods') {
+            $cand = Join-Path (Join-Path (Split-Path -Parent $modsDir) 'tools') 'release/need.ps1'
+            if (Test-Path -LiteralPath $cand -PathType Leaf) { $tool = $cand }
+        }
+    }
+    if ($tool) {
+        $out = & pwsh -NoProfile -File $tool -Repo $Repo 2>&1
+        if ($LASTEXITCODE -ne 0) { throw "need.ps1 failed: $($out -join ' ')" }
+    }
+    $mj = Join-Path $Repo 'mod.json'
+    $mod = Get-Content -LiteralPath $mj -Raw | ConvertFrom-Json
+    $dep = @($mod.dependsOn | Where-Object { $_.id -is [string] -and $_.id.ToLowerInvariant() -eq $coreId })[0]
+    if ($dep -and -not (Test-Path -LiteralPath (Join-Path $Repo 'Scripts/need.lua') -PathType Leaf)) {
+        throw "Scripts/need.lua is missing: run tools/release/need.ps1 -Repo <repo> in the workspace and commit it"
+    }
+}
 
 # ConvertTo-Semver '0.2.0' -> @{ Major = 0; Minor = 2; Patch = 0 }, or $null when the text isn't plain semver
 # (ASCII digits only, 1-9 per part, nothing after the patch, not even a newline).

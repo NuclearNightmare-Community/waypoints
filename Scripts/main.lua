@@ -11,7 +11,7 @@
 -- button press only as a weak handle. No per-tick work: it acts on HUD events, map opens and button presses only.
 -- Story 5: the panel sits on the left page directly under the map square (core 0.6.0's Journal regions, PANEL_PLACE).
 -- With debug on (deploy.ps1 -Test) each map open measures it once with core.ui.debug.overlaps (PANELFIT lines).
-local CORE, NEED, ME = "Nucleus", ">=0.9.0", "Waypoints"
+local CORE, ME = "Nucleus", "Waypoints"
 local DELAY_MS = 500 -- after the revive's HUD event, so the game has finished possessing the new pawn
 local SNAPSHOT_MS = 50 -- the snapshot at the death runs this much later, outside core's HUD tick (it costs about 2 ms)
 -- The Mark all / Clear all panel: on the left page, centred directly under the map square (core 0.6.0's measured `map`
@@ -32,6 +32,7 @@ package.path = scriptDir .. "/?.lua;" .. package.path .. ";" .. mods .. "/" .. C
 local ok, client = pcall(require, CORE:lower() .. ".client")
 if not ok then print(("[%s] %s is not installed. %s will not run.\n"):format(ME, CORE, ME)) return end
 
+local NEED = require("need").need -- generated from mod.json dependsOn (tools/release/need.ps1)
 local revive = require("revive")
 local waypoints = require("waypoints")
 local mapbuttons = require("mapbuttons")
