@@ -378,10 +378,11 @@ local function paintEach(phase, store, settle, window)
                 if os.clock() - t >= window then
                     S.painting = false
                     local n, held = S.paint[names[i]] or 0, maxOff < INVIEW_DEG
-                    local clamped = not held and maxOff - minOff < STEADY_DEG and maxOff < halfFov()
+                    local hf = held and 0 or halfFov()
+                    local clamped = not held and maxOff - minOff < STEADY_DEG and maxOff < hf
                     held = held or clamped
                     say("AIM %s '%s' try=%d off<=%.1f deg dist=%.0f m paints=%d view=%s%s", phase, names[i], try, maxOff, dist, n, viewInfo(),
-                        held and (clamped and string.format(" (pitch-clamped, steady within %.1f deg, inside the %.0f deg half FOV)", maxOff - minOff, halfFov()) or "")
+                        held and (clamped and string.format(" (pitch-clamped, steady within %.1f deg, inside the %.0f deg half FOV)", maxOff - minOff, hf) or "")
                         or " (not held in view)")
                     if held or try >= AIMTRIES then
                         res[names[i]] = held and n or 0
@@ -535,7 +536,7 @@ local function waitPawnChange(phase, timeout)
             if p and classOf(p) == FP and pathOf(p) ~= was and liveHud() then
                 S.oldPawn, S.pawnPath = was, pathOf(p)
                 local okZ, z = pcall(function() return p:K2_GetActorLocation().Z end)
-                say("NEWPAWN %s %s (was %s) z=%s m", phase, S.pawnPath, tostring(was), okZ and string.format("%.0f", z / 100) or "?")
+                say("NEWPAWN %s %s (was %s) z=%s m", phase, S.pawnPath, tostring(was), (okZ and type(z) == "number") and string.format("%.0f", z / 100) or "?")
                 return true
             end
             return false
