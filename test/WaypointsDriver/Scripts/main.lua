@@ -304,7 +304,14 @@ end
 -- The aim is re-applied on every tick and what the camera really shows is checked (the camera manager's rotation, the
 -- angle to the waypoint): a window counts only if the waypoint stayed in view the whole time. A window where it didn't is
 -- retried (AIMTRIES); a waypoint never held in view gets 0 (DRAWN fails, and the AIM lines say why).
-local INVIEW_DEG, AIMTRIES = 10, 4
+-- V8.3.1+ revives the pawn high in the air: the waypoint can be further below than the camera's pitch limit allows. Then
+-- the offset stays steady (within STEADY_DEG over the window) and the waypoint is still inside the view's field of view
+-- (half of the camera's FOV angle): it is drawn, and the paint count decides (V8.3.3 story 9, F2a; story 5 has the cause).
+local INVIEW_DEG, AIMTRIES, STEADY_DEG = 10, 4, 1.5
+local function halfFov()
+    local ok, f = pcall(function() return pc().PlayerCameraManager:GetFOVAngle() end)
+    return (ok and type(f) == "number" and f > 0) and f / 2 or 0
+end
 local function aimAt(loc)
     local c = pc()
     local cam = c.PlayerCameraManager:GetCameraLocation()
@@ -333,7 +340,7 @@ end
 local function paintEach(phase, store, settle, window)
     settle, window = settle or 0.6, window or 1.2
     return function()
-        local names, i, stage, t, res, try, maxOff, dist = {}, 0, "next", 0, {}, 0, 0, 0
+        local names, i, stage, t, res, try, maxOff, minOff, dist = {}, 0, "next", 0, {}, 0, 0, 180, 0
         for _, n in ipairs(S.marked) do names[#names + 1] = n end
         local function aim()
             local e = (waypoints())[names[i]]
@@ -363,15 +370,20 @@ local function paintEach(phase, store, settle, window)
             elseif stage == "settle" then
                 local ok = aim()
                 if not ok then stage = "aim" return false end
-                if os.clock() - t >= settle then S.paint, S.painting, stage, t, maxOff = {}, true, "count", os.clock(), 0 end
+                if os.clock() - t >= settle then S.paint, S.painting, stage, t, maxOff, minOff = {}, true, "count", os.clock(), 0, 180 end
             elseif stage == "count" then
                 local ok, off, d = aim()
                 maxOff, dist = math.max(maxOff, ok and off or 180), ok and d or dist
+                minOff = math.min(minOff, ok and off or 180)
                 if os.clock() - t >= window then
                     S.painting = false
                     local n, held = S.paint[names[i]] or 0, maxOff < INVIEW_DEG
+                    local hf = held and 0 or halfFov()
+                    local clamped = not held and maxOff - minOff < STEADY_DEG and maxOff < hf
+                    held = held or clamped
                     say("AIM %s '%s' try=%d off<=%.1f deg dist=%.0f m paints=%d view=%s%s", phase, names[i], try, maxOff, dist, n, viewInfo(),
-                        held and "" or " (not held in view)")
+                        held and (clamped and string.format(" (pitch-clamped, steady within %.1f deg, inside the %.0f deg half FOV)", maxOff - minOff, hf) or "")
+                        or " (not held in view)")
                     if held or try >= AIMTRIES then
                         res[names[i]] = held and n or 0
                         stage = "next"
@@ -523,7 +535,8 @@ local function waitPawnChange(phase, timeout)
             local p = myPawn()
             if p and classOf(p) == FP and pathOf(p) ~= was and liveHud() then
                 S.oldPawn, S.pawnPath = was, pathOf(p)
-                say("NEWPAWN %s %s (was %s)", phase, S.pawnPath, tostring(was))
+                local okZ, z = pcall(function() return p:K2_GetActorLocation().Z end)
+                say("NEWPAWN %s %s (was %s) z=%s m", phase, S.pawnPath, tostring(was), (okZ and type(z) == "number") and string.format("%.0f", z / 100) or "?")
                 return true
             end
             return false

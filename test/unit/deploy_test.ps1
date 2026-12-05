@@ -115,7 +115,7 @@ Eq (@($m.settings.onRevive.values) -join ',') 'restore,clear' 'mod.json: values 
 Eq $m.settings.onRevive.default 'restore' 'mod.json: default restore'
 Ok ($m.id -eq 'nuclearnightmare-community.waypoints' -and $m.name -eq 'Waypoints' -and $m.version -eq '0.3.3' -and $m.scope -eq 'client') 'mod.json: id, name, version 0.3.3, scope'
 Ok ($m.dependsOn[0].id -eq 'nuclearnightmare-community.nucleus' -and $m.dependsOn[0].version -eq '>=0.9.0') 'mod.json: dependsOn nuclearnightmare-community.nucleus >=0.9.0 (a minimum, core story 18; core.settings)'
-Ok ($m.ue4ss -eq 'v3.0.1-1181-g83330635' -and $m.game.version -eq 'V8.3' -and $m.game.build -eq '26967657') 'mod.json: ue4ss and game build (V8.3 / 26967657)'
+Ok ($m.ue4ss -eq 'v3.0.1-1181-g83330635' -and $m.game.version -eq 'V8.3.3' -and $m.game.build -eq '27145386') 'mod.json: ue4ss and game build (V8.3.3 / 27145386)'
 # The runtime need in main.lua equals dependsOn's minimum.
 $mainLua = Get-Content (Join-Path $repo 'Scripts\main.lua') -Raw
 Ok ($mainLua -match 'local CORE, NEED, ME = "Nucleus", ">=0.9.0", "Waypoints"') 'main.lua: need = dependsOn (>=0.9.0)'

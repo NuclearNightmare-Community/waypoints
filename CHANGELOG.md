@@ -2,6 +2,17 @@
 
 All notable changes to Waypoints are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Game: Nuclear Nightmare V8.3.3 (build 27145386).
+
+For players: made for game V8.3.3; nothing else changes.
+
+### Changed
+
+- Test driver only (V8.3.3 story 9, F2a): since V8.3.1 a revived pawn appears high in the air, so the driver's camera cannot be aimed at a marker far below it. A marker whose offset stays steady inside the camera's field of view is now judged by its paint count, and the pawn's height is logged at the revive. Waypoints itself is unchanged.
+- `mod.json` names game V8.3.3 (build 27145386).
+
 ## [0.3.3] - 2026-11-29
 
 Game: Nuclear Nightmare V8.3 (build 26967657). UE4SS: v3.0.1-1181-g83330635. Needs Nucleus 0.9.0 or newer (`>=0.9.0`).
