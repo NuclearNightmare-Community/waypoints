@@ -116,9 +116,50 @@ Eq $m.settings.onRevive.default 'restore' 'mod.json: default restore'
 Ok ($m.id -eq 'nuclearnightmare-community.waypoints' -and $m.name -eq 'Waypoints' -and $m.version -eq '0.3.3' -and $m.scope -eq 'client') 'mod.json: id, name, version 0.3.3, scope'
 Ok ($m.dependsOn[0].id -eq 'nuclearnightmare-community.nucleus' -and $m.dependsOn[0].version -eq '>=0.9.0') 'mod.json: dependsOn nuclearnightmare-community.nucleus >=0.9.0 (a minimum, core story 18; core.settings)'
 Ok ($m.ue4ss -eq 'v3.0.1-1181-g83330635' -and $m.game.version -eq 'V8.3.3' -and $m.game.build -eq '27145386') 'mod.json: ue4ss and game build (V8.3.3 / 27145386)'
-# The runtime need in main.lua equals dependsOn's minimum.
+# The runtime need: main.lua reads it from the generated Scripts/need.lua, which equals what mod.json dependsOn gives.
 $mainLua = Get-Content (Join-Path $repo 'Scripts\main.lua') -Raw
-Ok ($mainLua -match 'local CORE, NEED, ME = "Nucleus", ">=0.9.0", "Waypoints"') 'main.lua: need = dependsOn (>=0.9.0)'
+Ok ($mainLua -match 'local NEED = require\("need"\)\.need') 'main.lua: NEED comes from require("need")'
+Ok ($mainLua -notmatch '">=\d') 'main.lua: no hand-written need literal'
+Ok ($ModScripts -contains 'need.lua') 'deploy-lib: $ModScripts lists need.lua'
+$needHave = (Get-Content (Join-Path $repo 'Scripts\need.lua') -Raw).Replace("`r`n", "`n")
+$needWant = "-- Generated from mod.json dependsOn by tools/release/need.ps1 (the build and deploy step runs it). Do not edit.`n" +
+    "return { core = `"nuclearnightmare-community.nucleus`", need = `"$($m.dependsOn[0].version)`" }`n"
+Ok ($needHave -ceq $needWant) 'need.lua equals what mod.json dependsOn gives'
+$buildSrc = Get-Content (Join-Path $repo 'build.ps1') -Raw
+$deploySrc = Get-Content (Join-Path $repo 'deploy.ps1') -Raw
+Ok ($buildSrc -match 'Update-NeedLua' -and $buildSrc -match '\$ModScripts') 'build.ps1: runs Update-NeedLua and stages $ModScripts'
+Ok ($deploySrc -match 'Update-NeedLua' -and $deploySrc -match '\$files\s*=\s*\$ModScripts') 'deploy.ps1: runs Update-NeedLua and installs $ModScripts'
+
+# Update-NeedLua on a fake workspace (<ws>/mods/<name> as a git repo, <ws>/tools/release/need.ps1 a stub) in a temp folder.
+$ws = Join-Path ([IO.Path]::GetTempPath()) ("waypoints-need-test-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+try {
+    $r = Join-Path $ws 'mods/fake'
+    New-Item -ItemType Directory (Join-Path $r 'Scripts') | Out-Null
+    '{ "dependsOn": [ { "id": "nuclearnightmare-community.nucleus", "version": ">=1.2.3" } ] }' | Set-Content (Join-Path $r 'mod.json')
+    & git -C $r init -q 2>&1 | Out-Null
+    $needPath = Join-Path $r 'Scripts/need.lua'
+    # No tool (like CI or a release clone): a stale file is left as it is, a missing one throws.
+    Throws { Update-NeedLua -Repo $r } 'need.lua is missing' 'Update-NeedLua: no tool and no need.lua with a core dependsOn throws'
+    Ok (-not (Test-Path $needPath)) 'Update-NeedLua: no tool, nothing written'
+    'stale' | Set-Content $needPath
+    Update-NeedLua -Repo $r
+    Eq ((Get-Content $needPath -Raw).Trim()) 'stale' 'Update-NeedLua: no tool leaves the file untouched'
+    # A tool in the workspace: it regenerates the stale file.
+    $toolDir = Join-Path $ws 'tools/release'
+    New-Item -ItemType Directory $toolDir | Out-Null
+    Set-Content (Join-Path $toolDir 'need.ps1') 'param([string] $Repo) Set-Content (Join-Path $Repo "Scripts/need.lua") "fresh"'
+    Update-NeedLua -Repo $r
+    Eq ((Get-Content $needPath -Raw).Trim()) 'fresh' 'Update-NeedLua: tool found regenerates a stale file'
+    # A failing tool throws.
+    Set-Content (Join-Path $toolDir 'need.ps1') 'param([string] $Repo) "boom"; exit 1'
+    Throws { Update-NeedLua -Repo $r } 'need.ps1 failed' 'Update-NeedLua: a failing tool throws'
+    # A mod with no core dependsOn needs no need.lua.
+    Remove-Item $needPath
+    Remove-Item (Join-Path $toolDir 'need.ps1')
+    '{ "dependsOn": [] }' | Set-Content (Join-Path $r 'mod.json')
+    Update-NeedLua -Repo $r
+    Ok $true 'Update-NeedLua: no core dependsOn, no need.lua: fine'
+} finally { Remove-Item -LiteralPath $ws -Recurse -Force -ErrorAction SilentlyContinue }
 
 # ---------------------------------------------------------------- mods.txt bytes
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("waypoints-deploy-test-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -210,7 +251,7 @@ try {
     Ok ($d.Code -eq 0) 'deploy: core 0.9.1 -> installed' $d.Out
     Eq (Txt) ("Nucleus : 1`r`nWaypoints : 1`r`n" + $stockTxt) 'deploy: Waypoints below Nucleus, above Keybinds'
     $files = @(Get-ChildItem (Join-Path $mods 'Waypoints') -Recurse -File | ForEach-Object { $_.FullName.Substring((Join-Path $mods 'Waypoints').Length + 1) } | Sort-Object)
-    Eq ($files -join ',') 'mod.json,Scripts\game.lua,Scripts\main.lua,Scripts\mapbuttons.lua,Scripts\panelfit.lua,Scripts\revive.lua,Scripts\waypoints.lua' 'deploy: exactly the Waypoints files (no settings file, no dev.lua)'
+    Eq ($files -join ',') 'mod.json,Scripts\game.lua,Scripts\main.lua,Scripts\mapbuttons.lua,Scripts\need.lua,Scripts\panelfit.lua,Scripts\revive.lua,Scripts\waypoints.lua' 'deploy: exactly the Waypoints files (no settings file, no dev.lua)'
     Ok (-not (Test-Path (Join-Path $mods 'WaypointsDriver'))) 'deploy: no driver without -Test'
 
     # -OnRevive clear writes Nucleus's values file; a redeploy without it keeps the file byte for byte.

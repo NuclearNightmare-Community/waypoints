@@ -33,7 +33,7 @@ local function boot(opts)
     F.install(W)
     S = { settings = opts.settings, connects = {} }
     if S.settings == nil then S.settings = 'return { onRevive = "restore" }' end
-    for _, m in ipairs({ "revive", "waypoints", "mapbuttons", "game", "panelfit", "nucleus.client" }) do package.loaded[m] = nil end
+    for _, m in ipairs({ "revive", "waypoints", "mapbuttons", "game", "panelfit", "need", "nucleus.client" }) do package.loaded[m] = nil end
     package.preload["nucleus.client"] = nil
     if opts.client ~= false then
         package.preload["nucleus.client"] = function() return { connect = function(o) S.connects[#S.connects + 1] = o end } end
