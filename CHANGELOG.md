@@ -4,7 +4,7 @@ All notable changes to Waypoints are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
-Game: Nuclear Nightmare V8.3.4 (build 27195472).
+Game: Nuclear Nightmare V8.3.5 (build 27253792).
 
 For players: made for game V8.3.3; nothing else changes.
 
@@ -16,6 +16,7 @@ For players: made for game V8.3.3; nothing else changes.
 
 ### Verified
 
+- Re-verified on V8.3.5 (build 27253792, 2026-12-10; game-update V8.3.5 story 7): buttons-revive in the VM against Nucleus main with the journal map region fix (Nucleus story 6); Tower Island. `mod.json` `game` names V8.3.5 and 27253792. For players: none.
 - Re-verified on V8.3.4 (build 27195472, 2026-12-08; game-update V8.3.4 story 3): buttons-revive in the VM; Tower Island. `mod.json` `game` names V8.3.4 and 27195472. For players: none.
 
 
