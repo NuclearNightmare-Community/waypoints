@@ -6,9 +6,11 @@ All notable changes to Waypoints are recorded here. The format follows [Keep a C
 
 ## [0.4.0] - 2026-12-10
 
-Game: Nuclear Nightmare V8.3.4 (build 27195472).
+Game: Nuclear Nightmare V8.3.5 (build 27253792); runs unverified on V8.3.6 (build 27286658).
 
 For players: made for game V8.3.3; nothing else changes.
+
+Verified on V8.3.5 (2026-12-10, game update V8.3.5 story 7): the buttons-revive scenario on the VM passes 31 of 31. Known: the button panel under the journal map overlaps the map's new paper edge by about 6 px (a Nucleus placement fix is pending).
 
 ### Changed
 
