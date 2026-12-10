@@ -4,6 +4,8 @@ All notable changes to Waypoints are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-10
+
 Game: Nuclear Nightmare V8.3.4 (build 27195472).
 
 For players: made for game V8.3.3; nothing else changes.
