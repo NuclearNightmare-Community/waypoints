@@ -10,6 +10,8 @@ For players: made for game V8.3.3; nothing else changes.
 
 ### Changed
 
+- `mod.json` `game.unverified` is `allow`: the mod keeps running on game builds it hasn't been verified on yet (V8.3.6, build 27286658, came out 2026-12-10) instead of being held back. For players: the mod keeps working right after a game update, before it has been re-checked.
+
 - Test driver only (V8.3.3 story 9, F2a): since V8.3.1 a revived pawn appears high in the air, so the driver's camera cannot be aimed at a marker far below it. A marker whose offset stays steady inside the camera's field of view is now judged by its paint count, and the pawn's height is logged at the revive. Waypoints itself is unchanged.
 - `mod.json` names game V8.3.3 (build 27145386).
 - The core version Waypoints needs now comes from `mod.json` `dependsOn` through a generated `Scripts/need.lua` (written by the workspace tool `tools/release/need.ps1`, run by `build.ps1` and `deploy.ps1`) instead of a literal in `main.lua`.
