@@ -4,11 +4,21 @@ All notable changes to Waypoints are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
-Game: Nuclear Nightmare V8.3.5 (build 27253792).
+### Changed
+
+- Verified on V8.3.5 after Nucleus's journal placement fix (game update V8.3.5 story 20): the buttons-revive scenario on the VM passes with the button panel clear of the map's paper edge. Waypoints itself is unchanged.
+
+## [0.4.0] - 2026-12-10
+
+Game: Nuclear Nightmare V8.3.5 (build 27253792); runs unverified on V8.3.6 (build 27286658).
 
 For players: made for game V8.3.3; nothing else changes.
 
+Verified on V8.3.5 (2026-12-10, game update V8.3.5 story 7): the buttons-revive scenario on the VM passes 31 of 31. Known: the button panel under the journal map overlaps the map's new paper edge by about 6 px (a Nucleus placement fix is pending).
+
 ### Changed
+
+- `mod.json` `game.unverified` is `allow`: the mod keeps running on game builds it hasn't been verified on yet (V8.3.6, build 27286658, came out 2026-12-10) instead of being held back. For players: the mod keeps working right after a game update, before it has been re-checked.
 
 - Test driver only (V8.3.3 story 9, F2a): since V8.3.1 a revived pawn appears high in the air, so the driver's camera cannot be aimed at a marker far below it. A marker whose offset stays steady inside the camera's field of view is now judged by its paint count, and the pawn's height is logged at the revive. Waypoints itself is unchanged.
 - `mod.json` names game V8.3.3 (build 27145386).
@@ -16,7 +26,6 @@ For players: made for game V8.3.3; nothing else changes.
 
 ### Verified
 
-- Re-verified on V8.3.5 (build 27253792, 2026-12-10; game-update V8.3.5 story 7): buttons-revive in the VM against Nucleus main with the journal map region fix (Nucleus story 6); Tower Island. `mod.json` `game` names V8.3.5 and 27253792. For players: none.
 - Re-verified on V8.3.4 (build 27195472, 2026-12-08; game-update V8.3.4 story 3): buttons-revive in the VM; Tower Island. `mod.json` `game` names V8.3.4 and 27195472. For players: none.
 
 
