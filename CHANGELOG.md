@@ -4,6 +4,10 @@ All notable changes to Waypoints are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Verified
+
+- Re-verified on V8.3.6 (build 27286658, 2026-12-10; game update V8.3.6 story 3): the buttons-revive scenario in the VM; Tower Island; the deploy test names V8.3.6 too. `mod.json` `game` names V8.3.6 and 27286658. For players: none.
+
 ### Changed
 
 - Verified on V8.3.5 after Nucleus's journal placement fix (game update V8.3.5 story 20): the buttons-revive scenario on the VM passes with the button panel clear of the map's paper edge. The driver's PANELPLACE check now accepts the panel's gap below the map being the sheet's padding (up to 18 units) plus the tight gap, and the unit test pins `mod.json` at 0.4.0 / V8.3.5. Waypoints itself is unchanged.
