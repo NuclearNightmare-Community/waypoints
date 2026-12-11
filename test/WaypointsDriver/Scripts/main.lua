@@ -900,6 +900,7 @@ end
 -- main.lua uses (PANEL_PLACE): "below-map" = { near = "map", side = "below", align = "center", gap = "tight" }, or the
 -- fallback "page-left-corner" = { corner = "bottom-left", region = "page-left", inset = "tight" }. Change both together.
 local PANEL_FIT = "below-map"
+local SHEET_PAD = 18 -- canvas units the V8.3.5 paper sheet reaches beyond the map (at most, at the drawn scale)
 local TIGHT, FIT_TOL, PANEL_WAIT = 8, 1, 8 -- canvas units; units of slack; seconds to wait for the placed panel
 local function rectIn(canvas, w)
     local cdo = found(ACTOR_CDO)
@@ -943,7 +944,9 @@ local function panelPlacedAt(R)
     if not hasArea(m) then return false, desc .. " (map region not drawn yet)" end
     local dy = p.t - (m.b + TIGHT)
     local dx = (p.l + p.r) / 2 - (m.l + m.r) / 2
-    local good = math.abs(dy) <= FIT_TOL and math.abs(dx) <= FIT_TOL and inside
+    -- Since V8.3.5 the map sits on a paper sheet whose backing reaches SHEET_PAD units beyond it (Nucleus story 13/19): the
+    -- panel is placed clear of the sheet, so its gap below the map is TIGHT plus up to that padding.
+    local good = dy >= -FIT_TOL and dy <= SHEET_PAD + FIT_TOL and math.abs(dx) <= FIT_TOL and inside
     return good, string.format("%s: top - (map bottom + %d) = %.1f, centre dx = %.1f, inside page-left=%s", desc, TIGHT, dy, dx, tostring(inside))
 end
 -- Waits (polling every runner tick) until the panel is placed per PANEL_FIT, at most PANEL_WAIT s: core keeps a panel
