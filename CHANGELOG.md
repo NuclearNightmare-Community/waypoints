@@ -4,6 +4,8 @@ All notable changes to Waypoints are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-11
+
 ### Verified
 
 - Re-verified on V8.3.6 (build 27286658, 2026-12-10; game update V8.3.6 story 3): the buttons-revive scenario in the VM; Tower Island; the deploy test names V8.3.6 too. `mod.json` `game` names V8.3.6 and 27286658. For players: none.
