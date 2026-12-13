@@ -236,4 +236,4 @@ Files to add to the workspace's `tools/diff-dumps.watch.json` when Waypoints shi
 
 ## Feedback
 
-Bug reports, ideas and questions go to [NuclearNightmare-Community/feedback](https://github.com/NuclearNightmare-Community/feedback). For a security problem, please report it privately: see its [SECURITY.md](https://github.com/NuclearNightmare-Community/feedback/blob/main/SECURITY.md).
+Problems, ideas and questions: tell us on our Discord (see [getting help](https://github.com/NuclearNightmare-Community/.github/blob/main/SUPPORT.md)). For a security problem, please report it privately: see [SECURITY.md](https://github.com/NuclearNightmare-Community/.github/blob/main/SECURITY.md).
