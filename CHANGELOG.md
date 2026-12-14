@@ -4,11 +4,14 @@ All notable changes to Waypoints are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Verified
+
+- Re-verified on V8.3.7 (build 27332074, 2026-12-13; game update V8.3.7 story 3): the buttons-revive scenario in the VM; Tower Island. `mod.json` `game` names V8.3.7 and 27332074. For players: none.
+
 ## [0.5.0] - 2026-12-11
 
 ### Verified
 
-- Re-verified on V8.3.7 (build 27332074, 2026-12-13; game update V8.3.7 story 3): the buttons-revive scenario in the VM; Tower Island. `mod.json` `game` names V8.3.7 and 27332074. For players: none.
 - Re-verified on V8.3.6 (build 27286658, 2026-12-10; game update V8.3.6 story 3): the buttons-revive scenario in the VM; Tower Island; the deploy test names V8.3.6 too. `mod.json` `game` names V8.3.6 and 27286658. For players: none.
 
 ### Changed
@@ -33,9 +36,7 @@ Verified on V8.3.5 (2026-12-10, game update V8.3.5 story 7): the buttons-revive 
 
 ### Verified
 
-- Re-verified on V8.3.7 (build 27332074, 2026-12-13; game update V8.3.7 story 3): the buttons-revive scenario in the VM; Tower Island. `mod.json` `game` names V8.3.7 and 27332074. For players: none.
 - Re-verified on V8.3.4 (build 27195472, 2026-12-08; game-update V8.3.4 story 3): buttons-revive in the VM; Tower Island. `mod.json` `game` names V8.3.4 and 27195472. For players: none.
-
 
 ## [0.3.3] - 2026-11-29
 
