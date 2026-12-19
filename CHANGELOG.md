@@ -6,7 +6,7 @@ All notable changes to Waypoints are recorded here. The format follows [Keep a C
 
 ### Changed
 
-- The Journal's MARK ALL and CLEAR ALL buttons moved off the paper: they sit on the dark binder cover directly under the left page, their left edge on the paper's (Nucleus `page-left` region, `side = "below"`, `align = "start"`), instead of on the paper under the map square. Checked in the VM on Tower Island in both themes at 1280x720 and 1920x1080 (new `journal-shots` scenario: `PANELPLACE` outside both papers and inside the cover, a screenshot each). The buttons keep Nucleus's own size and button face. For players: Mark all and Clear all no longer cover the Journal's paper.
+- The Journal's MARK ALL and CLEAR ALL buttons moved off the paper: they sit on the dark binder cover directly under the left page, their left edge on the paper's (Nucleus `page-left` region, `side = "below"`, `align = "start"`), instead of on the paper under the map square. Checked in the VM on Tower Island in both themes at 1280x720 and 1920x1080 (new `journal-shots` scenario: `PANELPLACE` outside both papers and inside the cover, a screenshot each). With Nucleus's Journal button look (release 15 polish story 5) they draw in the game's own Hide minimap button face and font in both themes (rerun 2026-12-19, shots checked by eye). For players: Mark all and Clear all no longer cover the Journal's paper, and they look like the Hide minimap button.
 
 ## [0.5.2] - 2026-12-18
 
