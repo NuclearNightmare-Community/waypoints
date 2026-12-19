@@ -196,7 +196,8 @@ Expect ($buttons + @(M 'PANELFIT rect=(296,840)-(416,876) screen=1280x720 hits=1
 Expect ($buttons -replace 'PANELFIT rect=\S+ screen=\S+ hits=\d partial=0', 'PANELFIT none (not painted yet)') 'buttons' 1 'buttons: only PANELFIT none -> fails' 'FAIL: .*PANELFIT rect='
 Expect ($buttons + @(M 'PANELFIT none (not painted yet)')) 'buttons' 0 'buttons: a PANELFIT none besides a good one passes' 'All checks passed'
 Expect ($buttons -replace 'PANELFIT rect=\(296,840\)-\(416,876\)', 'PANELFIT rect=?') 'buttons' 1 'buttons: PANELFIT rect=? (nothing compared) -> fails' 'FAIL: .*PANELFIT rect='
-Expect ($buttons -replace 'hits=\d partial=0', 'hits=0 partial=0') 'buttons' 1 'buttons: PANELFIT hits=0 (nothing under the panel) -> fails' 'FAIL: .*PANELFIT rect='
+# Release 15 polish story 3: the panel sits on the binder cover, which is not in the overlap list: no hit is fine, a partial one is not.
+Expect ($buttons -replace 'hits=\d partial=0', 'hits=0 partial=0') 'buttons' 0 'buttons: PANELFIT hits=0 partial=0 (the cover is not listed) passes' 'All checks passed'
 $oneFit = @($buttons | Where-Object { $_ -notmatch 'PANELFIT rect=.* hits=2 partial=0' })
 Expect $oneFit 'buttons' 1 'buttons: only one good PANELFIT line -> fails' 'FAIL: at least 2 good PANELFIT lines \(found 1\)'
 Expect ($buttons + @(M 'WARN PANELFIT check failed: boom')) 'buttons' 1 'buttons: a PANELFIT WARN -> fails' 'WARN'

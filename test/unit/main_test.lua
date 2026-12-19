@@ -360,8 +360,8 @@ do -- The panel and buttons, created before the Journal watcher; READY says butt
     ready(core)
     eq(table.concat(core.seq, ","), "panel waypoints,button markAll,button clearAll,journal.watch", "panel, then the two buttons, then journal.watch")
     local p = core.panels[1].spec
-    ok(p.place.host == "journal" and p.place.near == "map" and p.place.side == "below" and p.place.align == "center" and p.place.gap == "tight"
-        and p.layout == "horizontal", "panel: journal, near the map, below, centred, tight gap, horizontal (story 5)")
+    ok(p.place.host == "journal" and p.place.near == "page-left" and p.place.side == "below" and p.place.align == "start" and p.place.gap == "tight"
+        and p.layout == "horizontal", "panel: journal, near page-left (outside the paper), below, left-aligned, tight gap, horizontal (release 15 polish story 3)")
     eq(p.gap, "normal", "panel: normal gap (16 units) between Mark all and Clear all")
     local ckeys = 0 for _ in pairs(p) do ckeys = ckeys + 1 end
     eq(ckeys, 4, "panel.create gets exactly id, place, layout and gap")

@@ -31,10 +31,13 @@
 --            the map opened by the real key IA_Map is bound to, Waypoints' Mark all clicked with the real mouse: one
 --            live waypoint actor per flag (and the satellite), every flag Selected; Clear all: none left, none
 --            Selected; the map closed and reopened by the key: every flag's Selected matches its actor (FLAGSMATCH).
---            Story 5: after both key opens, the panel is placed under the map square (PANELPLACE, canvas units).
+--            Story 5: after both key opens, the panel is placed (PANELPLACE, canvas units): since release 15 polish story 3 on
+--            the binder cover under the left paper, outside both papers and inside the cover (before: under the map square).
 --            Waypoints' own MARKALL / CLEARALL / MAPSYNC lines are judged by check.ps1 against the EXPECT line.
 --   buttons-revive: the routine check, one launch: buttons, then (nothing up after Clear all) revive's steps with the
 --            marking phase "remark", in the same match; every check of both.
+--   journal-shots: release 15 polish story 3, VM only (-Resolutions): one match, then per size and theme the map opened by the
+--            key, PANELPLACE, both buttons measured (JBTN) and a screenshot (shot wp-<WxH>-<theme>); judged by eye on a sheet.
 --   no-core, old-core: in a match: nothing from Waypoints (check.ps1 judges its one line).
 --   The solo scenarios travel to the map named in Scripts/map.txt (deploy.ps1 -Test -Map): a key of the fixed MAPS
 --   table, never a path; an unknown key ends the run (FAIL MAP) before any travel; no map.txt is Tower Island. They log
@@ -899,7 +902,7 @@ end
 -- region = MapWidget.MapUI, `page-left` = MapWidget.NN_LeftFieldPaper. PANEL_FIT names the placement Waypoints'
 -- main.lua uses (PANEL_PLACE): "below-map" = { near = "map", side = "below", align = "center", gap = "tight" }, or the
 -- fallback "page-left-corner" = { corner = "bottom-left", region = "page-left", inset = "tight" }. Change both together.
-local PANEL_FIT = "below-map"
+local PANEL_FIT = "below-page-left" -- release 15 polish story 3: on the cover under the left paper; the older "below-map" and "page-left-corner" stay below
 local SHEET_PAD = 18 -- canvas units the V8.3.5 paper sheet reaches beyond the map (at most, at the drawn scale)
 local TIGHT, FIT_TOL, PANEL_WAIT = 8, 1, 8 -- canvas units; units of slack; seconds to wait for the placed panel
 local function rectIn(canvas, w)
@@ -926,7 +929,10 @@ local function panelRects()
     if not panel then return nil, "no Waypoints panel on the map page" end
     local okU, mapW = pcall(function() return mw.MapUI end)
     local okP, pageW = pcall(function() return mw.NN_LeftFieldPaper end)
-    return { panel = rectIn(canvas, panel), map = okU and rectIn(canvas, mapW) or nil, page = okP and rectIn(canvas, pageW) or nil }
+    local okR, rightW = pcall(function() return mw.NN_RightFieldPaper end)
+    local okV, coverW = pcall(function() return mw.NN_BinderCover end)
+    return { panel = rectIn(canvas, panel), map = okU and rectIn(canvas, mapW) or nil, page = okP and rectIn(canvas, pageW) or nil,
+             right = okR and valid(rightW) and rectIn(canvas, rightW) or nil, cover = okV and valid(coverW) and rectIn(canvas, coverW) or nil }
 end
 -- (a) of story 5's fit rule: true when the panel is where PANEL_FIT says, plus a description either way.
 local function panelPlacedAt(R)
@@ -935,6 +941,19 @@ local function panelPlacedAt(R)
     local desc = string.format("the panel %s, the map %s, page-left %s", rtext(p), rtext(m), rtext(pg))
     if not (hasArea(p) and hasArea(pg)) then return false, desc .. " (panel not drawn yet)" end
     local inside = p.l >= pg.l - FIT_TOL and p.t >= pg.t - FIT_TOL and p.r <= pg.r + FIT_TOL and p.b <= pg.b + FIT_TOL
+    if PANEL_FIT == "below-page-left" then
+        -- Release 15 polish story 3: outside the paper (neither page's paper shares any area with the panel), on the
+        -- cover, directly under the left page (TIGHT plus up to SHEET_PAD of the paper's backing), left edges equal.
+        local rt, cv = R.right, R.cover
+        local dy, dl = p.t - (pg.b + TIGHT), p.l - pg.l
+        local function share(a, b) return a ~= nil and b ~= nil and a.l < b.r - FIT_TOL and b.l < a.r - FIT_TOL and a.t < b.b - FIT_TOL and b.t < a.b - FIT_TOL end
+        local onPaper = share(p, pg) or share(p, rt)
+        if not (hasArea(cv) and hasArea(rt)) then return false, desc .. " (the binder cover or page-right was not found: NN_BinderCover / NN_RightFieldPaper)" end
+        local onCover = p.l >= cv.l - FIT_TOL and p.t >= cv.t - FIT_TOL and p.r <= cv.r + FIT_TOL and p.b <= cv.b + FIT_TOL
+        local good = dy >= -FIT_TOL and dy <= SHEET_PAD + FIT_TOL and math.abs(dl) <= FIT_TOL and not onPaper and onCover
+        return good, string.format("%s, page-right %s, cover %s: top - (page-left bottom + %d) = %.1f, left - page-left left = %.1f, on a paper=%s, inside the cover=%s",
+            desc, rtext(rt), rtext(cv), TIGHT, dy, dl, tostring(onPaper), tostring(onCover))
+    end
     if PANEL_FIT == "page-left-corner" then
         local dl, db = p.l - (pg.l + TIGHT), p.b - (pg.b - TIGHT)
         local good = math.abs(dl) <= FIT_TOL and math.abs(db) <= FIT_TOL and inside
@@ -950,7 +969,7 @@ local function panelPlacedAt(R)
     return good, string.format("%s: top - (map bottom + %d) = %.1f, centre dx = %.1f, inside page-left=%s", desc, TIGHT, dy, dx, tostring(inside))
 end
 -- Waits (polling every runner tick) until the panel is placed per PANEL_FIT, at most PANEL_WAIT s: core keeps a panel
--- near the measured `map` region collapsed until the new Journal's first paint (about 1.1-1.5 s after the open).
+-- near a measured region collapsed until the new Journal's first paint (about 1.1-1.5 s after the open).
 -- Logs OK PANELPLACE <phase> ... after <s> s, or FAIL PANELPLACE with the last rectangles.
 local function panelPlaced(phase)
     step(phase .. ": panel placed", function()
@@ -1012,7 +1031,7 @@ local function readMapKey()
     end)
 end
 -- The map opened (or closed) by the real key; S.journalPath is the open Journal's path (for flags()). With `panel`
--- (an open), waits for Waypoints' panel to be placed under the map (PANELPLACE) instead of the fixed settle.
+-- (an open), waits for Waypoints' panel to be placed (PANELPLACE, per PANEL_FIT) instead of the fixed settle.
 local function keyMap(phase, open, panel)
     step(phase .. (open and ": open by key" or ": close by key"), function()
         say("MAPKEY %s pressing %s to %s the map", phase, S.mapKey, open and "open" or "close")
@@ -1357,6 +1376,70 @@ local function buildButtonsRevive()
     reviveSteps("remark")
 end
 
+-- Release 15 polish story 3 (CAP-3): the Journal's buttons in both themes at each size of resolutions.txt (-Resolutions;
+-- VM only: the runner serves "res" and "shot"). One match, then per size and theme: Nucleus's Theme set through the shared
+-- variable its windows poll, the map opened by the key, the panel placed (PANELPLACE: outside both papers, on the cover),
+-- both buttons measured on screen (JBTN) and a screenshot (shot wp-<WxH>-<theme>), the map closed. The shots are judged
+-- by eye on a contact sheet (tools/shots/contact-sheet.py), never by a number here.
+local function buildJournalShots()
+    local okRes, Res = pcall(require, "nn_res")
+    if not okRes then
+        say("END result=FAIL checks=0 failures=1 reason=no-nn_res (tools/driver-lua/nn_res.lua was not deployed: %s)", tostring(Res))
+        return
+    end
+    local THEMES = { "nightmare", "polar-night" }
+    enterMatch("match1")
+    lobbyOver("match1")
+    readMapKey()
+    local sizes, badList = Res.readList(scriptDir)
+    if sizes == nil then check(false, "RESLIST resolutions.txt is not a list of sizes: %s", tostring(badList)) end
+    if type(sizes) ~= "table" or #sizes == 0 then sizes = { { w = 1280, h = 720 } } end
+    for _, sz in ipairs(sizes) do
+        local w, h = sz.w, sz.h
+        local tag = string.format("%dx%d", w, h)
+        local job
+        step("res " .. tag, function()
+            local okS, j = pcall(Res.switch, w, h, { log = function(s) say("%s", s) end, check = check, request = request })
+            if not okS then check(false, "RES %s the switch failed: %s", tag, tostring(j)) return end
+            job = j
+            return function() return job:poll() end, 60, "res " .. tag
+        end)
+        wait("res " .. tag .. ": settle", 2)
+        for _, theme in ipairs(THEMES) do
+            local phase = tag .. " " .. theme
+            step(phase .. ": theme", function()
+                ModRef:SetSharedVariable(CORE:lower() .. ".ui.theme", theme)
+                return after(2.5), 10, "theme " .. theme
+            end)
+            step(phase .. ": theme read back", function()
+                local okV, v = pcall(function() return ModRef:GetSharedVariable(CORE:lower() .. ".ui.theme") end)
+                check(okV and v == theme, "JTHEME %s the shared Theme variable reads %s", phase, tostring(okV and v or "?"))
+            end)
+            keyMap(phase, true, true)
+            step(phase .. ": measure", function()
+                local rects, why = {}, nil
+                for _, id in ipairs({ "markAll", "clearAll" }) do
+                    local b, w2 = buttonWidget(id)
+                    rects[id] = b and screenRect(b) or nil
+                    why = why or w2
+                end
+                local R = panelRects()
+                local ok = hasArea(rects.markAll) and hasArea(rects.clearAll)
+                check(ok, "JBTN %s MARK ALL %s, CLEAR ALL %s on screen (pixels)%s", phase, rtext(rects.markAll), rtext(rects.clearAll), why and (" (" .. why .. ")") or "")
+                say("JPANEL %s canvas units: panel %s, page-left %s, page-right %s, cover %s, map %s", phase,
+                    R and rtext(R.panel) or "?", R and rtext(R.page) or "?", R and rtext(R.right) or "?", R and rtext(R.cover) or "?", R and rtext(R.map) or "?")
+            end)
+            step(phase .. ": shot", function()
+                local label = "wp-" .. tag .. "-" .. theme
+                say("JSHOT %s", label)
+                return request("shot " .. label), 60, "shot " .. label
+            end)
+            keyMap(phase, false)
+        end
+    end
+    check(true, "JDONE every size and theme shot (%d sizes x %d themes)", #sizes, #THEMES)
+end
+
 local function buildNoWaypoints()
     enterMatch("match1")
     wait("watch", 10)
@@ -1563,7 +1646,7 @@ local function tick()
 end
 
 local build = ({ probe = buildProbe, revive = buildRevive, death = buildDeath, buttons = buildButtons, ["buttons-revive"] = buildButtonsRevive, ["no-core"] = buildNoWaypoints, ["old-core"] = buildNoWaypoints,
-                 ["pair-victim"] = buildPairVictim, ["pair-host"] = buildPairHost, ["pair-hostvictim"] = buildPairHostVictim })[SCENARIO]
+                 ["journal-shots"] = buildJournalShots, ["pair-victim"] = buildPairVictim, ["pair-host"] = buildPairHost, ["pair-hostvictim"] = buildPairHostVictim })[SCENARIO]
 if not build then
     say("END result=FAIL checks=0 failures=1 reason=unknown-scenario %s", SCENARIO)
     return
