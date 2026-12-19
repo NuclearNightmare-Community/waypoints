@@ -34,7 +34,7 @@
 param(
     [Parameter(Mandatory)] [string] $Instance,
     [switch] $Test,
-    [ValidateSet('probe', 'revive', 'death', 'buttons', 'buttons-revive', 'no-core', 'old-core', 'pair-victim', 'pair-host', 'pair-hostvictim')]
+    [ValidateSet('probe', 'revive', 'death', 'buttons', 'buttons-revive', 'journal-shots', 'no-core', 'old-core', 'pair-victim', 'pair-host', 'pair-hostvictim')]
     [string] $Scenario = 'revive',
     [ValidateSet('', 'LowIsland', 'TowerIsland', 'Forest', 'Crevasse', IgnoreCase = $false)] [string] $Map = '',  # '': the driver's default (TowerIsland)
     [ValidateSet('', 'restore', 'clear')] [string] $OnRevive = '',  # '': mod.json's default
@@ -129,7 +129,11 @@ $add = @($name)
 if ($Map -and -not $Test) { Write-Warning "-Map $Map needs -Test (it picks the test driver's map); ignored." }
 if ($Test) {
     Copy-Item (Join-Path $here 'test\WaypointsDriver') (Join-Path $modsDir $driver) -Recurse -Force
-    foreach ($f in 'scenario.txt', 'map.txt', 'request.txt', 'done.txt') { Remove-Item (Join-Path $modsDir "$driver\Scripts\$f") -ErrorAction SilentlyContinue }
+    # journal-shots switches the window size with the workspace's driver helper (tools/driver-lua/nn_res.lua; test-only).
+    $nnRes = Join-Path (Split-Path (Split-Path $inst)) 'tools\driver-lua\nn_res.lua'
+    if (Test-Path -LiteralPath $nnRes) { Copy-Item $nnRes (Join-Path $modsDir "$driver\Scripts") -Force }
+    elseif ($Scenario -eq 'journal-shots') { Stop-Deploy "journal-shots needs the workspace's tools\driver-lua\nn_res.lua (not found at $nnRes; pass -Instance under the workspace's game-instances)" }
+    foreach ($f in 'scenario.txt', 'map.txt', 'request.txt', 'done.txt', 'resolutions.txt') { Remove-Item (Join-Path $modsDir "$driver\Scripts\$f") -ErrorAction SilentlyContinue }
     [IO.File]::WriteAllText((Join-Path $modsDir "$driver\Scripts\scenario.txt"), $Scenario)
     if ($Map) { [IO.File]::WriteAllText((Join-Path $modsDir "$driver\Scripts\map.txt"), $Map) }
     $add = @($driver, $name)

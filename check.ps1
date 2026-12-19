@@ -27,7 +27,7 @@
 param(
     [string] $Instance,
     [string] $Log,
-    [ValidateSet('probe', 'revive', 'death', 'buttons', 'buttons-revive', 'no-core', 'old-core', 'pair-victim', 'pair-host', 'pair-hostvictim', 'hand', 'unit')]
+    [ValidateSet('probe', 'revive', 'death', 'buttons', 'buttons-revive', 'journal-shots', 'no-core', 'old-core', 'pair-victim', 'pair-host', 'pair-hostvictim', 'hand', 'unit')]
     [string] $Scenario = 'revive',
     [ValidateSet('host', 'vm')] [string] $Target = 'host'
 )
@@ -127,10 +127,10 @@ $buttonsChecks = @(
     # Every map open synced (the Lua open while marking, the key opens), and the flags match the actors on the reopen.
     "\[$C\] MAPSYNC flags=\d+ selected=\d+ satellite=(yes|no|none)\s*$"
     "\[$D\] OK FLAGSMATCH reopen "
-    # Story 5: the panel under the map square. Both key opens: placed where the intent says, in the host canvas's
+    # Story 5, release 15 polish story 3: the panel on the binder cover under the left paper (hits may be 0: the cover is not in the overlap list). Both key opens: placed where the intent says, in the host canvas's
     # units (driver PANELPLACE); and Waypoints' debug-only fit check: no drawn widget cuts into the panel.
     "#2|\[$D\] OK PANELPLACE "
-    "\[$C\] PANELFIT rect=\(-?\d+,-?\d+\)-\(-?\d+,-?\d+\) screen=\d+x\d+ hits=[1-9]\d* partial=0\s*$"
+    "\[$C\] PANELFIT rect=\(-?\d+,-?\d+\)-\(-?\d+,-?\d+\) screen=\d+x\d+ hits=\d+ partial=0\s*$"
     "!\[$C\] PANELFIT .*partial=[1-9]"
 )
 $expect = @{
@@ -144,6 +144,17 @@ $expect = @{
     'buttons' = $driven + @("\[$C\] PAWN first ", $noAction, "\[$D\] OK MARKED mark 2 waypoints") + $buttonsChecks
     # The routine check: both in one match; the revive part marks again after Clear all (phase remark).
     'buttons-revive' = $driven + @("\[$C\] PAWN first ", "\[$D\] OK MARKED mark 2 waypoints", "\[$D\] OK MARKED remark 3 waypoints") + $buttonsChecks + $reviveChecks
+    # Release 15 polish story 3: both themes at both sizes: the panel placed outside the papers (PANELPLACE), both buttons
+    # on screen (JBTN), a screenshot each (JSHOT; the shots are judged by eye on a contact sheet), no drawn widget cutting
+    # into the panel (PANELFIT partial=0 on every open; hits may be 0: the binder cover the panel sits on is not in the list).
+    'journal-shots' = $driven + @(
+        "\[$D\] OK PANELPLACE "
+        "\[$D\] OK JBTN "
+        "\[$D\] JSHOT wp-"
+        "\[$D\] OK JDONE every size and theme shot "
+        "\[$C\] PANELFIT rect=\(-?\d+,-?\d+\)-\(-?\d+,-?\d+\) screen=\d+x\d+ hits=\d+ partial=0\s*$"
+        "!\[$C\] PANELFIT .*partial=[1-9]"
+    )
     'death' = $driven + @(
         "\[$C\] PAWN first "
         # Soft since V8.1.3: the game's managed death no longer calls RemoveAllWidgets, so the HUD (and core's `lost`)
@@ -278,8 +289,19 @@ if ($Scenario -in 'buttons', 'buttons-revive') {
         if ($gf2 -eq $mf) { Pass $rule } else { Fail $rule }
     } else { Fail 'MARKALL flags is the map''s count (no MAP or MARKALL line)' }
     # Story 5: at least 2 of the run's map opens measured (the Lua open while marking and the two key opens all count).
-    $fits = @($lines | Where-Object { $_ -match "\[$C\] PANELFIT rect=\(-?\d+,-?\d+\)-\(-?\d+,-?\d+\) screen=\d+x\d+ hits=[1-9]\d* partial=0\s*$" }).Count
+    $fits = @($lines | Where-Object { $_ -match "\[$C\] PANELFIT rect=\(-?\d+,-?\d+\)-\(-?\d+,-?\d+\) screen=\d+x\d+ hits=\d+ partial=0\s*$" }).Count
     if ($fits -ge 2) { Pass "at least 2 good PANELFIT lines (found $fits)" } else { Fail "at least 2 good PANELFIT lines (found $fits)" }
+}
+if ($Scenario -eq 'journal-shots') {
+    # One PANELPLACE, JBTN, JSHOT, JTHEME and (Waypoints') PANELFIT line per size and theme, the count the driver announces.
+    $jd = $lines | Where-Object { $_ -match "\[$D\] OK JDONE every size and theme shot \((\d+) sizes x (\d+) themes\)" } | Select-Object -First 1
+    if ($jd) {
+        $null = $jd -match 'shot \((\d+) sizes x (\d+) themes\)'; $want = [int]$Matches[1] * [int]$Matches[2]
+        foreach ($p in @("\[$D\] OK PANELPLACE ", "\[$D\] OK JBTN ", "\[$D\] JSHOT wp-", "\[$D\] OK JTHEME ", "\[$C\] PANELFIT rect=.* partial=0\s*$")) {
+            $n = @($lines | Where-Object { $_ -match $p }).Count
+            if ($n -eq $want) { Pass "$want of $p" } else { Fail "$want of $p (found $n)" }
+        }
+    } else { Fail 'journal-shots: no JDONE line (the run did not shoot every size and theme)' }
 }
 if ($Scenario -in 'probe', 'revive', 'buttons-revive', 'pair-victim', 'pair-hostvictim') {
     Write-Host '--- answers ---'

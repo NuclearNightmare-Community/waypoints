@@ -9,14 +9,16 @@
 -- nothing read from another player. Holds no UObject between callbacks (AGENTS.md): revive.lua sees plain facts, the
 -- deferred action re-finds the new pawn through a weak handle, and the open Journal crosses from its open event to a
 -- button press only as a weak handle. No per-tick work: it acts on HUD events, map opens and button presses only.
--- Story 5: the panel sits on the left page directly under the map square (core 0.6.0's Journal regions, PANEL_PLACE).
+-- Story 5, release 15 polish story 3: the panel sits on the binder cover directly under the left page's paper, outside
+-- the paper (core 0.6.0's Journal regions, PANEL_PLACE).
 -- With debug on (deploy.ps1 -Test) each map open measures it once with core.ui.debug.overlaps (PANELFIT lines).
 local CORE, ME = "Nucleus", "Waypoints"
 local DELAY_MS = 500 -- after the revive's HUD event, so the game has finished possessing the new pawn
 local SNAPSHOT_MS = 50 -- the snapshot at the death runs this much later, outside core's HUD tick (it costs about 2 ms)
--- The Mark all / Clear all panel: on the left page, centred directly under the map square (core 0.6.0's measured `map`
--- region: the panel stays collapsed until the new Journal's first paint, so it shows about 1-1.5 s after each open).
-local PANEL_PLACE = { host = "journal", near = "map", side = "below", align = "center", gap = "tight" }
+-- The Mark all / Clear all panel: on the dark binder cover directly under the left page's paper, its left edge on the
+-- paper's (core 0.6.0's exact `page-left` region), so it never covers the paper (release 15 polish story 3, user
+-- 2026-12-18). Until 0.5.2 it sat on the paper under the map square (`near = "map"`, `align = "center"`).
+local PANEL_PLACE = { host = "journal", near = "page-left", side = "below", align = "start", gap = "tight" }
 -- The space between Mark all and Clear all inside the panel (core pads the second button's Left): "normal" is 16 units.
 local PANEL_GAP = "normal"
 -- Debug-only fit check (PANELFIT): first try this long after `opened` (the map region is valid within 4 journal

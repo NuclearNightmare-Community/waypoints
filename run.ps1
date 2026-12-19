@@ -42,15 +42,17 @@
 #>
 param(
     [Parameter(Mandatory)] [string] $Instance,
-    [ValidateSet('probe', 'revive', 'death', 'buttons', 'buttons-revive', 'no-core', 'old-core')]
+    [ValidateSet('probe', 'revive', 'death', 'buttons', 'buttons-revive', 'journal-shots', 'no-core', 'old-core')]
     [string] $Scenario = 'revive',
     [ValidateSet('', 'LowIsland', 'TowerIsland', 'Forest', 'Crevasse', IgnoreCase = $false)] [string] $Map = '', # '': the driver's default (TowerIsland)
-    [int] $TimeoutSec = 0, # 0: per scenario (probe 600, revive 720, buttons 600, buttons-revive 900, others 480); x1.5 in the VM
+    [int] $TimeoutSec = 0, # 0: per scenario (probe 600, revive 720, buttons 600, buttons-revive 900, journal-shots 600, others 480); x1.5 in the VM
     [ValidateSet('host', 'vm')] [string] $Target = 'host',
+    [string] $Resolutions = '1280x720,1920x1080', # journal-shots only (VM): the window sizes it shoots (tools/vm/README.md, Resolution switches)
     [switch] $AllowOtherDrivers # run even when another runner's test mod is enabled in the copy (tools/run-guard)
 )
 $ErrorActionPreference = 'Stop'
-$hostTimeout = switch ($Scenario) { 'probe' { 600 } 'revive' { 720 } 'buttons' { 600 } 'buttons-revive' { 900 } default { 480 } }
+if ($Scenario -eq 'journal-shots' -and $Target -ne 'vm') { Write-Host 'journal-shots takes screenshots and switches the window size: run it with -Target vm.'; exit 1 }
+$hostTimeout = switch ($Scenario) { 'probe' { 600 } 'revive' { 720 } 'buttons' { 600 } 'buttons-revive' { 900 } 'journal-shots' { 600 } default { 480 } }
 if ($TimeoutSec -le 0 -and $Target -eq 'host') { $TimeoutSec = $hostTimeout }
 $CoreName = 'Nucleus'
 $here     = $PSScriptRoot
@@ -230,7 +232,7 @@ if ($Target -eq 'vm') {
     # A refusal of the guard (the VM copy's mods.txt, in the stage) ends the run before anything is installed there.
     try {
         $run = Invoke-NNBSpRun -Instance $inst -TestMod $driver -Mods $CoreName, $driver, $name -Paks "$CoreName.pak" `
-            -EndPattern "\[$driver\] END result=" -TimeoutSec (Get-NNBSpTimeout $hostTimeout $TimeoutSec) -LogOut $kept -Prepare {
+            -Resolutions $(if ($Scenario -eq 'journal-shots') { $Resolutions } else { '' }) -EndPattern "\[$driver\] END result=" -TimeoutSec (Get-NNBSpTimeout $hostTimeout $TimeoutSec) -LogOut $kept -Prepare {
                 param($stage)
                 $refusal = Get-RunGuardRefusal -Workspace $root -Instance $stage -Owner 'waypoints' -Bypass:$AllowOtherDrivers -Vm
                 if ($refusal) { throw $refusal }
