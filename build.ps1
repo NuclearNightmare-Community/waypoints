@@ -3,7 +3,7 @@
   Stages Waypoints as a release package: build/package/Mods/<name>/{mod.json, Scripts/}, <name> = mod.json "name".
 .DESCRIPTION
   Writes only build/package/ (ignored by git), deleted first, in the layout tools/release/release.ps1 maps to the
-  player zip (_bmad-output/specs/spec-distribution-v0/packages.md): Mods/<name>/mod.json (this repo's, byte for
+  player zip (_bmad-output/initiative-nuclear-nightmare/tickets/epic-distribution-v0/packages.md): Mods/<name>/mod.json (this repo's, byte for
   byte) and Mods/<name>/Scripts/ with the Lua files deploy.ps1 installs (deploy-lib.ps1 $ModScripts). No settings
   file: Nucleus's settings service uses mod.json's defaults until the player changes a value (then it writes
   Mods/<name>/settings.json in the game), and the test-only Scripts/dev.lua never ships. No DLL and no pak: the mod is Lua only, and it never ships any of core's files.
