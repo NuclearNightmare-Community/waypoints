@@ -900,8 +900,10 @@ end
 -- Story 5: where Waypoints' panel sits, in the map page canvas's units (resolution-independent) through core's
 -- <Core>_RectIn, as core's SkelTest measures the Journal regions: canvas = MapWidget.WidgetTree.RootWidget, the `map`
 -- region = MapWidget.MapUI, `page-left` = MapWidget.NN_LeftFieldPaper. PANEL_FIT names the placement Waypoints'
--- main.lua uses (PANEL_PLACE): "below-map" = { near = "map", side = "below", align = "center", gap = "tight" }, or the
--- fallback "page-left-corner" = { corner = "bottom-left", region = "page-left", inset = "tight" }. Change both together.
+-- main.lua uses (PANEL_PLACE): "below-page-left" = { near = "page-left", side = "below", align = "start", gap = "normal" }
+-- (the gap is the element theme's: 16 units in Nightmare, 24 in Polar Night; the panel has no padding), or the older
+-- "below-map" = { near = "map", side = "below", align = "center", gap = "tight" } and "page-left-corner" =
+-- { corner = "bottom-left", region = "page-left", inset = "tight" }. Change both together.
 local PANEL_FIT = "below-page-left" -- release 15 polish story 3: on the cover under the left paper; the older "below-map" and "page-left-corner" stay below
 local SHEET_PAD = 18 -- canvas units the V8.3.5 paper sheet reaches beyond the map (at most, at the drawn scale)
 local TIGHT, FIT_TOL, PANEL_WAIT = 8, 1, 8 -- canvas units; units of slack; seconds to wait for the placed panel
