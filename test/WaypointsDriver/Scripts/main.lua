@@ -900,8 +900,10 @@ end
 -- Story 5: where Waypoints' panel sits, in the map page canvas's units (resolution-independent) through core's
 -- <Core>_RectIn, as core's SkelTest measures the Journal regions: canvas = MapWidget.WidgetTree.RootWidget, the `map`
 -- region = MapWidget.MapUI, `page-left` = MapWidget.NN_LeftFieldPaper. PANEL_FIT names the placement Waypoints'
--- main.lua uses (PANEL_PLACE): "below-map" = { near = "map", side = "below", align = "center", gap = "tight" }, or the
--- fallback "page-left-corner" = { corner = "bottom-left", region = "page-left", inset = "tight" }. Change both together.
+-- main.lua uses (PANEL_PLACE): "below-page-left" = { near = "page-left", side = "below", align = "start", gap = "normal" }
+-- (the gap is the element theme's: 16 units in Nightmare, 24 in Polar Night; the panel has no padding), or the older
+-- "below-map" = { near = "map", side = "below", align = "center", gap = "tight" } and "page-left-corner" =
+-- { corner = "bottom-left", region = "page-left", inset = "tight" }. Change both together.
 local PANEL_FIT = "below-page-left" -- release 15 polish story 3: on the cover under the left paper; the older "below-map" and "page-left-corner" stay below
 local SHEET_PAD = 18 -- canvas units the V8.3.5 paper sheet reaches beyond the map (at most, at the drawn scale)
 local TIGHT, FIT_TOL, PANEL_WAIT = 8, 1, 8 -- canvas units; units of slack; seconds to wait for the placed panel
@@ -917,6 +919,17 @@ local function rectIn(canvas, w)
 end
 local function rtext(r) return r and string.format("(%.0f,%.0f)-(%.0f,%.0f)", r.l, r.t, r.r, r.b) or "?" end
 local function hasArea(r) return r ~= nil and r.r - r.l > 1 and r.b - r.t > 1 end
+-- Design language v1 story 50: the alpha the panel's backing is painted with (WBP_<Core>Panel's root Border "Background",
+-- its BrushColor: what core's SetBackground writes), or nil when it can't be read. 0: nothing is drawn behind the buttons.
+local function backingAlpha()
+    local j = openJournal()
+    if not j then return nil end
+    local ok, a = pcall(function()
+        local panel = childTagged(j.MapWidget.WidgetTree.RootWidget, tagFor("waypoints"))
+        return panel.WidgetTree.RootWidget.BrushColor.A
+    end)
+    return ok and type(a) == "number" and a or nil
+end
 -- { panel, map, page } in canvas units for the open map (any of them nil when not found), or nil and why.
 local function panelRects()
     local j = openJournal()
@@ -1428,6 +1441,10 @@ local function buildJournalShots()
                 check(ok, "JBTN %s MARK ALL %s, CLEAR ALL %s on screen (pixels)%s", phase, rtext(rects.markAll), rtext(rects.clearAll), why and (" (" .. why .. ")") or "")
                 say("JPANEL %s canvas units: panel %s, page-left %s, page-right %s, cover %s, map %s", phase,
                     R and rtext(R.panel) or "?", R and rtext(R.page) or "?", R and rtext(R.right) or "?", R and rtext(R.cover) or "?", R and rtext(R.map) or "?")
+            end)
+            step(phase .. ": backing", function()
+                local a = backingAlpha()
+                check(a == 0, "JBACK %s the panel's backing is painted with alpha %s", phase, a and string.format("%.2f", a) or "?")
             end)
             step(phase .. ": shot", function()
                 local label = "wp-" .. tag .. "-" .. theme

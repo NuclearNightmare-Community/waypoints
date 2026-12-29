@@ -18,7 +18,11 @@ local SNAPSHOT_MS = 50 -- the snapshot at the death runs this much later, outsid
 -- The Mark all / Clear all panel: on the dark binder cover directly under the left page's paper, its left edge on the
 -- paper's (core 0.6.0's exact `page-left` region), so it never covers the paper (release 15 polish story 3, user
 -- 2026-12-18). Until 0.5.2 it sat on the paper under the map square (`near = "map"`, `align = "center"`).
-local PANEL_PLACE = { host = "journal", near = "page-left", side = "below", align = "start", gap = "tight" }
+local PANEL_PLACE = { host = "journal", near = "page-left", side = "below", align = "start", gap = "normal" }
+-- No backing behind the buttons (design language v1 story 50): core's default panel is a darker box, which the game's
+-- Hide minimap button doesn't have. With no padding the buttons' left edge is the panel's, and PANEL_PLACE's gap keeps
+-- their height on the cover.
+local PANEL_STYLE = { background = "none", padding = "none" }
 -- The space between Mark all and Clear all inside the panel (core pads the second button's Left): "normal" is 16 units.
 local PANEL_GAP = "normal"
 -- Debug-only fit check (PANELFIT): first try this long after `opened` (the map region is valid within 4 journal
@@ -133,7 +137,7 @@ local function setupButtons(core, log)
         return log.debugEnabled == true and type(ui.debug) == "table" and type(ui.debug.overlaps) == "function"
     end
     local okS, err = pcall(function()
-        p = panel.create{ id = "waypoints", place = PANEL_PLACE, layout = "horizontal", gap = PANEL_GAP }
+        p = panel.create{ id = "waypoints", place = PANEL_PLACE, style = PANEL_STYLE, layout = "horizontal", gap = PANEL_GAP }
         button.create{ id = "markAll", label = "MARK ALL", place = { panel = p }, onClick = function() press(mapbuttons.markAll, "Mark all") end }
         button.create{ id = "clearAll", label = "CLEAR ALL", place = { panel = p }, onClick = function() press(mapbuttons.clearAll, "Clear all") end }
         journal.watch(function(j, info)
