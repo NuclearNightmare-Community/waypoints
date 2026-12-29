@@ -917,6 +917,17 @@ local function rectIn(canvas, w)
 end
 local function rtext(r) return r and string.format("(%.0f,%.0f)-(%.0f,%.0f)", r.l, r.t, r.r, r.b) or "?" end
 local function hasArea(r) return r ~= nil and r.r - r.l > 1 and r.b - r.t > 1 end
+-- Design language v1 story 50: the alpha the panel's backing is painted with (WBP_<Core>Panel's root Border "Background",
+-- its BrushColor: what core's SetBackground writes), or nil when it can't be read. 0: nothing is drawn behind the buttons.
+local function backingAlpha()
+    local j = openJournal()
+    if not j then return nil end
+    local ok, a = pcall(function()
+        local panel = childTagged(j.MapWidget.WidgetTree.RootWidget, tagFor("waypoints"))
+        return panel.WidgetTree.RootWidget.BrushColor.A
+    end)
+    return ok and type(a) == "number" and a or nil
+end
 -- { panel, map, page } in canvas units for the open map (any of them nil when not found), or nil and why.
 local function panelRects()
     local j = openJournal()
@@ -1428,6 +1439,10 @@ local function buildJournalShots()
                 check(ok, "JBTN %s MARK ALL %s, CLEAR ALL %s on screen (pixels)%s", phase, rtext(rects.markAll), rtext(rects.clearAll), why and (" (" .. why .. ")") or "")
                 say("JPANEL %s canvas units: panel %s, page-left %s, page-right %s, cover %s, map %s", phase,
                     R and rtext(R.panel) or "?", R and rtext(R.page) or "?", R and rtext(R.right) or "?", R and rtext(R.cover) or "?", R and rtext(R.map) or "?")
+            end)
+            step(phase .. ": backing", function()
+                local a = backingAlpha()
+                check(a == 0, "JBACK %s the panel's backing is painted with alpha %s", phase, a and string.format("%.2f", a) or "?")
             end)
             step(phase .. ": shot", function()
                 local label = "wp-" .. tag .. "-" .. theme

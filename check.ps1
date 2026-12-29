@@ -145,11 +145,12 @@ $expect = @{
     # The routine check: both in one match; the revive part marks again after Clear all (phase remark).
     'buttons-revive' = $driven + @("\[$C\] PAWN first ", "\[$D\] OK MARKED mark 2 waypoints", "\[$D\] OK MARKED remark 3 waypoints") + $buttonsChecks + $reviveChecks
     # Release 15 polish story 3: both themes at both sizes: the panel placed outside the papers (PANELPLACE), both buttons
-    # on screen (JBTN), a screenshot each (JSHOT; the shots are judged by eye on a contact sheet), no drawn widget cutting
+    # on screen (JBTN), no backing painted behind them (JBACK), a screenshot each (JSHOT; the shots are judged by eye on a contact sheet), no drawn widget cutting
     # into the panel (PANELFIT partial=0 on every open; hits may be 0: the binder cover the panel sits on is not in the list).
     'journal-shots' = $driven + @(
         "\[$D\] OK PANELPLACE "
         "\[$D\] OK JBTN "
+        "\[$D\] OK JBACK "
         "\[$D\] JSHOT wp-"
         "\[$D\] OK JDONE every size and theme shot "
         "\[$C\] PANELFIT rect=\(-?\d+,-?\d+\)-\(-?\d+,-?\d+\) screen=\d+x\d+ hits=\d+ partial=0\s*$"
@@ -293,11 +294,11 @@ if ($Scenario -in 'buttons', 'buttons-revive') {
     if ($fits -ge 2) { Pass "at least 2 good PANELFIT lines (found $fits)" } else { Fail "at least 2 good PANELFIT lines (found $fits)" }
 }
 if ($Scenario -eq 'journal-shots') {
-    # One PANELPLACE, JBTN, JSHOT, JTHEME and (Waypoints') PANELFIT line per size and theme, the count the driver announces.
+    # One PANELPLACE, JBTN, JBACK, JSHOT, JTHEME and (Waypoints') PANELFIT line per size and theme, the count the driver announces.
     $jd = $lines | Where-Object { $_ -match "\[$D\] OK JDONE every size and theme shot \((\d+) sizes x (\d+) themes\)" } | Select-Object -First 1
     if ($jd) {
         $null = $jd -match 'shot \((\d+) sizes x (\d+) themes\)'; $want = [int]$Matches[1] * [int]$Matches[2]
-        foreach ($p in @("\[$D\] OK PANELPLACE ", "\[$D\] OK JBTN ", "\[$D\] JSHOT wp-", "\[$D\] OK JTHEME ", "\[$C\] PANELFIT rect=.* partial=0\s*$")) {
+        foreach ($p in @("\[$D\] OK PANELPLACE ", "\[$D\] OK JBTN ", "\[$D\] OK JBACK ", "\[$D\] JSHOT wp-", "\[$D\] OK JTHEME ", "\[$C\] PANELFIT rect=.* partial=0\s*$")) {
             $n = @($lines | Where-Object { $_ -match $p }).Count
             if ($n -eq $want) { Pass "$want of $p" } else { Fail "$want of $p (found $n)" }
         }

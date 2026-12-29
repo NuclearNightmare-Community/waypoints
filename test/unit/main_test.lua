@@ -360,11 +360,12 @@ do -- The panel and buttons, created before the Journal watcher; READY says butt
     ready(core)
     eq(table.concat(core.seq, ","), "panel waypoints,button markAll,button clearAll,journal.watch", "panel, then the two buttons, then journal.watch")
     local p = core.panels[1].spec
-    ok(p.place.host == "journal" and p.place.near == "page-left" and p.place.side == "below" and p.place.align == "start" and p.place.gap == "tight"
-        and p.layout == "horizontal", "panel: journal, near page-left (outside the paper), below, left-aligned, tight gap, horizontal (release 15 polish story 3)")
+    ok(p.place.host == "journal" and p.place.near == "page-left" and p.place.side == "below" and p.place.align == "start" and p.place.gap == "normal"
+        and p.layout == "horizontal", "panel: journal, near page-left (outside the paper), below, left-aligned, normal gap, horizontal (release 15 polish story 3)")
+    ok(p.style.background == "none" and p.style.padding == "none", "panel: no backing and no padding behind the buttons (design language v1 story 50)")
     eq(p.gap, "normal", "panel: normal gap (16 units) between Mark all and Clear all")
     local ckeys = 0 for _ in pairs(p) do ckeys = ckeys + 1 end
-    eq(ckeys, 4, "panel.create gets exactly id, place, layout and gap")
+    eq(ckeys, 5, "panel.create gets exactly id, place, style, layout and gap")
     local keys = 0 for _ in pairs(p.place) do keys = keys + 1 end
     eq(keys, 5, "panel: the place has exactly host, near, side, align and gap")
     local m, c = core.buttons.markAll.spec, core.buttons.clearAll.spec
